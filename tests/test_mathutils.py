@@ -110,3 +110,11 @@ def test_bits():
             ).as_int()
         ),
         Bits('101'))
+
+    # A value needs at most len_ bits, i.e. it must be < 2 ** len_. The exact
+    # boundary 2 ** len_ needs len_ + 1 bits and must be rejected, otherwise the
+    # Bits ends up internally inconsistent (``len`` disagrees with as_bin()).
+    for len_ in (1, 2, 3, 8):
+        chk(len(Bits(2 ** len_ - 1, len_)), len_)   # max representable value
+        with raises(ValueError):
+            Bits(2 ** len_, len_)                    # one bit too large
